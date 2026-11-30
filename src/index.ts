@@ -50,6 +50,7 @@ ${chalk.bold("Context & Sync")}
   ${chalk.cyan("context versions")} List versions (live and baselines)
   ${chalk.cyan("context inspect")}  Inspect exportable engineering context
   ${chalk.cyan("context pull")}     Download context package to local workspace
+  ${chalk.cyan("context briefs")}   Prepare draft Build Briefs from the local context package
 
 ${chalk.bold("Configuration")}
   ${chalk.dim("Manage CLI configuration and preferences")}

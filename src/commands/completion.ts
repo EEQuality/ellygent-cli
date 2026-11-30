@@ -101,7 +101,7 @@ _ellygent_completion() {
 
     local commands="auth context config completion whoami --help --version"
     local auth_commands="login logout status"
-    local context_commands="orgs projects versions inspect pull"
+    local context_commands="orgs projects versions inspect pull briefs"
     local config_commands="get set list reset"
     local global_flags="--format --json --quiet --verbose --debug --help"
 
@@ -165,6 +165,7 @@ _ellygent() {
         'versions:List versions'
         'inspect:Inspect project structure'
         'pull:Download context package'
+        'briefs:Prepare local Build Briefs'
     )
 
     config_commands=(
@@ -236,6 +237,7 @@ complete -c ellygent -f -n "__fish_seen_subcommand_from context" -a "projects" -
 complete -c ellygent -f -n "__fish_seen_subcommand_from context" -a "versions" -d "List versions"
 complete -c ellygent -f -n "__fish_seen_subcommand_from context" -a "inspect" -d "Inspect project structure"
 complete -c ellygent -f -n "__fish_seen_subcommand_from context" -a "pull" -d "Download context package"
+complete -c ellygent -f -n "__fish_seen_subcommand_from context" -a "briefs" -d "Prepare local Build Briefs"
 
 # Config subcommands
 complete -c ellygent -f -n "__fish_seen_subcommand_from config" -a "get" -d "Get configuration value"
@@ -259,7 +261,7 @@ Register-ArgumentCompleter -Native -CommandName 'ellygent' -ScriptBlock {
 
     $commands = @{
         'auth' = @('login', 'logout', 'status')
-        'context' = @('orgs', 'projects', 'versions', 'inspect', 'pull')
+        'context' = @('orgs', 'projects', 'versions', 'inspect', 'pull', 'briefs')
         'config' = @('get', 'set', 'list', 'reset')
     }
 

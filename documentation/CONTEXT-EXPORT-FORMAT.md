@@ -8,6 +8,7 @@ The default `ellygent context pull` command installs a Context API package into 
 ├── project-summary.md
 ├── relations.json
 ├── system-definition.md
+├── work-items.json
 └── requirements/
     ├── Autonomous Vacuum Robot.md
     ├── Navigation.md
@@ -85,6 +86,14 @@ Object and relation-type identifiers are public ReqIF alternative IDs. `relation
 `manifest.json` uses schema version `2.0`, declares `export_layout: "hierarchy_documents"`, and includes requirement, System Definition, and relation counts. Existing project, version, generated-at, and boolean `contents` fields remain available.
 
 `project-summary.md` reports exported hierarchy counts and links to `system-definition.md` and each requirement hierarchy document.
+
+## Offline draft Build Briefs
+
+Run `ellygent context briefs --workspace <workspace> --json` against a synced private context workspace. The command reads `work-items.json`, checks its project/version against `manifest.json`, and uses the typed hierarchy headings and saved direct links for provenance. It excludes non-build objects such as folders and test cases. The JSON payload carries the same project and version plus an array of stable brief keys, display references, titles, and Markdown. Use `--format markdown` for one human-readable collection on stdout. The CLI does not modify the workspace or contact an API or AI service.
+
+Grouped Flow Briefs are optional JSON `flows` records with the same fields as individual `briefs`. Use `--grouped` to return only grouped flows. Group suggestions use the recorded links and wording in the snapshot; singleton groups do not create flow drafts. Ordering and suggested scope are drafts, not saved traceability claims.
+
+`--flow-draft <path>` explicitly opens a portable `ellygent-build-flow-v1` JSON file for validation against the selected workspace, and implies `--grouped`. The local snapshot must match the artifact's project/version and selected canonical IDs, references and normalized source text. The local snapshot owns the scope, source text, relationships and deterministic checks. Artifact content may supplement valid scoped gaps only; it is never automatically read, approved, or saved.
 
 ## Compatibility
 

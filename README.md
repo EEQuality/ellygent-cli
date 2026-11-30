@@ -244,6 +244,28 @@ Requirement headings prominently include public identifiers, and entries are sep
 
 This schema 2 layout is a breaking presentation change. Scripts that expected one file per requirement or `architecture/system-definitions.md` must migrate to the hierarchy documents and `system-definition.md`. Authentication, project/version selection, public identifiers, and synchronization commands are unchanged. See [Context Export Format](documentation/CONTEXT-EXPORT-FORMAT.md) for the complete conventions.
 
+### Prepare draft Build Briefs offline
+
+```bash
+ellygent context briefs --workspace ./engineering-context --json
+# Save the same collection as a single readable Markdown document:
+ellygent context briefs --workspace ./engineering-context --format markdown > BUILD-BRIEFS.md
+# Read grouped Flow Briefs rather than individual item briefs:
+ellygent context briefs --workspace ./engineering-context --grouped --format markdown > FLOW-BRIEFS.md
+```
+
+This reads the synced **private** context package in `.ellygent/` and returns one draft brief per saved Requirement or Use Case, without asking you to select work items, calling an AI provider, or changing any files. Output is one JSON object: `project`, `version`, and `briefs` (each with `key`, `reference`, `title`, and `markdown`); `warnings` appears when some context is unavailable. Omit `--workspace` to use the current directory.
+
+JSON adds optional `flows` with the same fields when the saved snapshot supports a group; it does not remove the individual `briefs`. Use `--grouped --json` for only the flow collection. Group suggestions use the recorded links and wording in the snapshot; they are drafts, not approved implementation scope or workflow order.
+
+To preview an explicitly exported web draft against the same local snapshot:
+```bash
+ellygent context briefs --workspace ./engineering-context --flow-draft ./build-flow-brief.json --format markdown
+```
+The CLI checks project, version, and the selected source IDs, references and saved text before opening it. It rebuilds the brief from local sources, retains grounded checks, and treats accepted draft material as draft only. Nothing is written or published.
+
+Briefs are tied to the package’s live capture or named baseline. Linked sources are supporting evidence, not additional implementation scope. Draft acceptance examples may be omitted where the saved wording does not support one; an open decision is not an assumed answer. Pull a fresh context package when you want newer saved data.
+
 ### Export Formats
 
 The `--format` option controls the export format:

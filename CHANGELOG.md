@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5
+
+- Prepare draft Build Briefs from saved requirements and use cases in a synced private workspace.
+- Generate grouped Flow Briefs from recorded links and wording, with draft acceptance examples and unresolved decisions cited to saved sources.
+- Export individual or grouped briefs to JSON or Markdown without network access or workspace changes.
+- Preview explicitly exported web Flow Brief drafts only when the selected project, version and saved source content match the local context.
+
 ## 0.1.4
 
 - Browse published Ellygent projects and specifications from the terminal without a PAT.

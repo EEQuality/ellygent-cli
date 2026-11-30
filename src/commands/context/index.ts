@@ -5,6 +5,7 @@ import { registerProjectsCommand } from "./projects.js";
 import { registerVersionsCommand } from "./versions.js";
 import { registerInspectCommand } from "./inspect.js";
 import { registerPullCommand } from "./pull.js";
+import { registerBriefsCommand } from "./briefs.js";
 
 export function registerContextCommands(program: Command, context: CommandContext): void {
   const contextCmd = program
@@ -16,4 +17,5 @@ export function registerContextCommands(program: Command, context: CommandContex
   registerVersionsCommand(contextCmd, context);
   registerInspectCommand(contextCmd, context);
   registerPullCommand(contextCmd, context);
+  registerBriefsCommand(contextCmd);
 }
