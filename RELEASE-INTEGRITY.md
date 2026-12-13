@@ -1,3 +1,14 @@
+# CLI 0.1.6 candidate release identity
+
+The managed installer candidate pins application source
+`23555c82c72d1fe6e02d989ef1f4bb3a36566370` and package-lock SHA256
+`d70432dba737596235f5a52bd5621f23edcf5ece46ab1cd5e2146f1366332b19`.
+The protected publisher checks that the tagged release keeps the pinned application
+bytes and requires the exact trusted builder evidence and environment review.
+The local candidate test results are not provenance or proof of publication.
+Run the separate required-pin macOS smoke for both supported architectures before
+claiming native install or upgrade compatibility.
+
 # CLI 0.1.4 release identity
 
 Managed installers select source `87f3a44c5b748514fb9305d4293a3a72cc1b8449`,

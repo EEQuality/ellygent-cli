@@ -1,11 +1,11 @@
 #!/bin/sh
 # Download/review this wrapper and compare its SHA256 with an independently trusted release record first.
-# Default: audited v0.1.5 source commit, verified lockfile, versioned managed install.
+# Default: audited v0.1.6 source commit, verified lockfile, versioned managed install.
 set -eu
 umask 077
-VERSION="${VERSION:-v0.1.5}"
+VERSION="${VERSION:-v0.1.6}"
 export VERSION
-RUNTIME_SHA256="e13465b9408b7a07028bf1145b54d2fba8e989dcb44dfbbc9c380ac244dd2aea"
+RUNTIME_SHA256="9e8701f8d81e5e416e347dc64248b9a8af19d6ff2a62cb49a5d162d5228fbdc0"
 RUNTIME_URL="https://ellygent.com/cli/install-runtime.mjs"
 command -v node >/dev/null 2>&1 || { echo 'Node.js20+ required' >&2; exit 1; }
 command -v git >/dev/null 2>&1 || { echo 'Git required' >&2; exit 1; }

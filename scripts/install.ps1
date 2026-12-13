@@ -1,9 +1,9 @@
 # Verify this wrapper against an independently trusted release record before execution.
-param([string]$Version = "v0.1.5", [switch]$Rollback)
+param([string]$Version = "v0.1.6", [switch]$Rollback)
 $ErrorActionPreference = "Stop"
 if ($env:VERSION) { $Version = $env:VERSION }
 $env:VERSION = $Version
-$RuntimeSha256 = "e13465b9408b7a07028bf1145b54d2fba8e989dcb44dfbbc9c380ac244dd2aea"
+$RuntimeSha256 = "9e8701f8d81e5e416e347dc64248b9a8af19d6ff2a62cb49a5d162d5228fbdc0"
 $RuntimeUrl = "https://ellygent.com/cli/install-runtime.mjs"
 $Node = (Get-Command node -ErrorAction Stop).Source
 $null = Get-Command git -ErrorAction Stop
