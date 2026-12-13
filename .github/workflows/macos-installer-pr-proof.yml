@@ -1,0 +1,77 @@
+# Temporary evidence-only workflow. Open a draft PR into the candidate branch,
+# never into main. Close the PR after preserving both native evidence artifacts.
+name: CLI v0.1.6 macOS native proof (no publish)
+
+on:
+  pull_request:
+    branches: ["candidate/fusa-cli-016"]
+    types: [opened, reopened, synchronize]
+    paths: [".github/workflows/macos-installer-pr-proof.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: >-
+      github.repository == 'EEQuality/ellygent-cli' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'candidate/fusa-cli-016-macos-proof' &&
+      github.event.pull_request.base.sha == '824fbda84b3bf7eab0a67a8de433f4e58c17a62f'
+    name: Native macOS installer (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    env:
+      EXPECTED_RELEASE_SHA: '824fbda84b3bf7eab0a67a8de433f4e58c17a62f'
+      MACOS_CANDIDATE_SHA: '23555c82c72d1fe6e02d989ef1f4bb3a36566370'
+      MACOS_CANDIDATE_LOCK_SHA256: 'd70432dba737596235f5a52bd5621f23edcf5ece46ab1cd5e2146f1366332b19'
+      MACOS_CANDIDATE_VERSION: '0.1.6'
+      MACOS_REQUIRE_RELEASE_PINS: '1'
+      MACOS_EXPECT_ARCH: ${{ matrix.arch }}
+      MACOS_SMOKE_EXPECT_CHECKOUT: '824fbda84b3bf7eab0a67a8de433f4e58c17a62f'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm the PR adds only this workflow; switch to the exact release candidate
+        shell: bash
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-list --parents -n 1 HEAD)" = "$PR_HEAD_SHA $EXPECTED_RELEASE_SHA"
+          test "$(git diff --name-status "$EXPECTED_RELEASE_SHA" HEAD)" = $'A\t.github/workflows/macos-installer-pr-proof.yml'
+          git checkout --detach "$EXPECTED_RELEASE_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_RELEASE_SHA"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '20.20.2'
+          architecture: ${{ matrix.arch }}
+      - name: Verify native wrapper install, failed upgrade, upgrade, and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/ellygent-macos-install-evidence"
+          mkdir -p "$evidence"
+          node scripts/macos-installer-smoke.mjs > "$evidence/result.json"
+          cat "$evidence/result.json"
+          (cd "$evidence" && shasum -a 256 result.json > SHA256SUMS)
+      - name: Retain the smoke results (not release assets)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cli-v016-pr-macos-smoke-${{ matrix.arch }}
+          path: ${{ runner.temp }}/ellygent-macos-install-evidence/
+          if-no-files-found: error
+          retention-days: 14
