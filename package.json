@@ -1,6 +1,6 @@
 {
   "name": "@ellygent/cli",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Ellygent command line tools for downloading AI-optimized engineering context packages.",
   "type": "module",
   "bin": {
@@ -25,7 +25,8 @@
     "prepack": "npm run build",
     "build:release": "npm run build",
     "publish:frontend": "node scripts/publish-to-frontend.js",
-    "test:executable": "node scripts/executable-regressions.mjs",
+    "test:fusa-executable": "node scripts/fusa-executable-regressions.mjs",
+    "test:executable": "node scripts/executable-regressions.mjs && node scripts/fusa-executable-regressions.mjs",
     "test:installed": "node scripts/installed-regressions.mjs",
     "test:installer-integrity": "node scripts/install-integrity.node-test.mjs",
     "gate:release-security": "node scripts/release-security-gate.mjs",

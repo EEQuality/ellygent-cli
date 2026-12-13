@@ -6,6 +6,7 @@ import { createCommandContext, getEffectiveOptions } from "./commands/shared.js"
 import { registerSandboxCommands } from "./commands/sandbox.js";
 import { registerAuthCommands } from "./commands/auth/index.js";
 import { registerPublicCommands } from "./commands/public.js";
+import { registerFuSaCommands } from "./commands/fusa.js";
 import { registerContextCommands } from "./commands/context/index.js";
 import { registerConfigCommands } from "./commands/config/index.js";
 import { registerCompletionCommands } from "./commands/completion.js";
@@ -51,6 +52,11 @@ ${chalk.bold("Context & Sync")}
   ${chalk.cyan("context inspect")}  Inspect exportable engineering context
   ${chalk.cyan("context pull")}     Download context package to local workspace
   ${chalk.cyan("context briefs")}   Prepare draft Build Briefs from the local context package
+
+${chalk.bold("Functional Safety")}
+  ${chalk.cyan("fusa tree")}        Browse a project's Functional Safety hierarchy
+  ${chalk.cyan("fusa show")}        Inspect an element and its immediate links
+  ${chalk.cyan("fusa trace")}       Trace an element's upstream and downstream links
 
 ${chalk.bold("Configuration")}
   ${chalk.dim("Manage CLI configuration and preferences")}
@@ -101,6 +107,7 @@ registerSandboxCommands(program, context);
 registerAuthCommands(program, context);
 registerWhoAmICommand(program, context);
 registerContextCommands(program, context);
+registerFuSaCommands(program, context);
 registerPublicCommands(program);
 registerConfigCommands(program, context);
 registerCompletionCommands(program);

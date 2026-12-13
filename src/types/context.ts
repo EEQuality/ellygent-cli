@@ -4,6 +4,7 @@ export interface OrganizationSummary {
 }
 
 export interface ProjectSummary {
+  project_id?: string;
   identifier: string;
   name: string;
   description: string;
@@ -12,6 +13,7 @@ export interface ProjectSummary {
 export type VersionType = "live" | "baseline";
 
 export interface VersionSummary {
+  version_id?: string | null;
   identifier: string;
   name: string;
   description: string;

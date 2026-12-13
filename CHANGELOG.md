@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+- Browse Item Definitions, hazardous events, saved assessments, safety goals and requirements in the terminal. Exact baselines never fall back to Live.
+- Inspect saved assessment inputs and classifications, and follow shared traceability links without recalculating ratings.
+- Discover exact project and baseline IDs with opt-in `--show-ids`. Existing discovery output is unchanged.
+- Submit prose-only Functional Safety change requests tied to reviewed graph revisions, recover receipts by idempotency key, and read or post request comments. Submitting a request does not modify safety data.
+
 ## 0.1.5
 
 - Prepare draft Build Briefs from saved requirements and use cases in a synced private workspace.

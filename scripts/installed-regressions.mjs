@@ -48,6 +48,14 @@ try {
     maxBuffer: 4 * 1024 * 1024,
   });
   process.stdout.write(result.stdout);
+  const fusaResult = await exec(process.execPath, [join(repo, 'scripts', 'fusa-executable-regressions.mjs')], {
+    cwd: temporary,
+    env: { ...process.env, CLI_ENTRY: join(installed, 'dist', 'index.js') },
+    timeout: 120000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  process.stdout.write(fusaResult.stdout);
+  console.log('PASS installed Functional Safety behavior: exact selection, scoped submissions, and retry recovery');
   console.log('PASS installed behavior: named baseline, files, single JSON result, invalid input, refresh rollback and cross-filesystem assertions');
 } finally {
   await rm(temporary, { recursive: true, force: true });

@@ -1,0 +1,70 @@
+name: Native macOS CLI candidate smoke (no publish)
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: "Independently reviewed application SHA (40 hex; reachable in EEQuality/ellygent-cli)"
+        type: string
+        required: true
+      lock_sha256:
+        description: "Independently reviewed SHA256 of the candidate package-lock.json"
+        type: string
+        required: true
+      package_version:
+        description: "Exact candidate package version"
+        type: string
+        required: true
+      require_release_pins:
+        description: "Fail unless the checked-out wrapper/runtime already pin this candidate"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Native macOS installer (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '20.20.2'
+          architecture: ${{ matrix.arch }}
+      - name: Verify actual wrapper install, failed upgrade, upgrade, and rollback
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/ellygent-macos-install-evidence"
+          mkdir -p "$evidence"
+          node scripts/macos-installer-smoke.mjs > "$evidence/result.json"
+          cat "$evidence/result.json"
+          (cd "$evidence" && shasum -a 256 result.json > SHA256SUMS)
+        env:
+          MACOS_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          MACOS_CANDIDATE_LOCK_SHA256: ${{ inputs.lock_sha256 }}
+          MACOS_CANDIDATE_VERSION: ${{ inputs.package_version }}
+          MACOS_REQUIRE_RELEASE_PINS: ${{ inputs.require_release_pins && '1' || '0' }}
+          MACOS_EXPECT_ARCH: ${{ matrix.arch }}
+          MACOS_SMOKE_EXPECT_CHECKOUT: ${{ github.sha }}
+      - name: Retain native smoke evidence (not release assets)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cli-macos-smoke-${{ matrix.arch }}
+          path: ${{ runner.temp }}/ellygent-macos-install-evidence/
+          if-no-files-found: error
+          retention-days: 14

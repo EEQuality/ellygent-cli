@@ -29,8 +29,8 @@ export class HttpClient {
     this.logger = options.logger;
   }
 
-  async getJson<T>(path: string): Promise<T> {
-    const response = await this.request(path, { method: "GET" });
+  async getJson<T>(path: string, options: { redirect?: RequestRedirect } = {}): Promise<T> {
+    const response = await this.request(path, { method: "GET", ...options });
     return parseJson<T>(response);
   }
 

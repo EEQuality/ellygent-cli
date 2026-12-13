@@ -19,12 +19,24 @@ export class ContextApiClient {
     return this.http.getJson<OrganizationSummary[]>(endpoints.context.orgs);
   }
 
-  listProjects(orgIdentifier: string): Promise<ProjectSummary[]> {
-    return this.http.getJson<ProjectSummary[]>(endpoints.context.projects(orgIdentifier));
+  listProjects(orgIdentifier: string, includeIdentity = false): Promise<ProjectSummary[]> {
+    const path = endpoints.context.projects(orgIdentifier);
+    return includeIdentity
+      ? this.http.getJson<ProjectSummary[]>(`${path}?include_identity=1`, { redirect: "error" })
+      : this.http.getJson<ProjectSummary[]>(path);
   }
 
-  listVersions(projectIdentifier: string): Promise<VersionSummary[]> {
-    return this.http.getJson<VersionSummary[]>(endpoints.context.versions(projectIdentifier));
+  listVersions(projectIdentifier: string, includeIdentity = false): Promise<VersionSummary[]> {
+    const path = endpoints.context.versions(projectIdentifier);
+    return includeIdentity
+      ? this.http.getJson<VersionSummary[]>(`${path}?include_identity=1`, { redirect: "error" })
+      : this.http.getJson<VersionSummary[]>(path);
+  }
+
+  getFuSaGraph(project: string, version: string, includeTargets = false): Promise<unknown> {
+    const query = new URLSearchParams({ project, version });
+    if (includeTargets) query.set("include_targets", "1");
+    return this.http.getJson(`v1/FuSaGraph/?${query}`, { redirect: "error" });
   }
 
   getContents(projectIdentifier: string, versionIdentifier: string): Promise<ContextContents> {

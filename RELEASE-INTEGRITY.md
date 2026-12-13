@@ -181,3 +181,61 @@ checksums. No independently attested builder or live QA pass is claimed. The
 fail-closed policy helper remains available for future separately authorized use.
 Existing parser, context-preservation, checkout-byte, safe-installer and native
 Windows regression checks remain blocking. Historical v0.1.2 is not retagged.
+
+## Native macOS candidate smoke (separate, non-publishing)
+
+The standalone **Native macOS CLI candidate smoke (no publish)** workflow is
+manual only. It does not create a release, attest artifacts, require release
+credentials, or change any existing release/build gate. It checks real installs
+on both `macos-15` (Apple Silicon) and `macos-15-intel` with exact Node
+20.20.2. [GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+are OS-family selections; the smoke report records the actual macOS version and build.
+
+1. Use a reviewed workflow ref in this repository. GitHub requires a manually
+   triggered workflow to exist on the default branch before dispatch. For a
+   reviewed candidate branch, select that exact branch in the dispatch once
+   the workflow is available; the job checks out the dispatch commit SHA,
+   not whichever commit the branch points to later. To avoid changing the
+   default branch just for a smoke test, the native local command below also
+   works on an existing hosted macOS runner from a reviewed checkout.
+2. Enter the independently reviewed full **application source SHA**, its
+   **package-lock.json SHA256**, and **package version**. The application
+   commit must be fetchable by full SHA from the fixed installer repository,
+   even if not tagged. If the reviewed release ref uses a separate installer
+   pin commit, distinguish the workflow ref from the application source SHA.
+3. Leave **require_release_pins** enabled for a release-candidate result. It
+   requires the reviewed wrapper/runtime to pin that exact application
+   identity; the upgrade uses the default installer without development
+   overrides. Disable it only for a rehearsal of an explicitly selected
+   source before updating release pins. The smoke log records which mode ran.
+4. Retain the run URL and the JSON/checksum workflow artifacts for **both**
+   architectures (the smoke workflow retains them for 14 days). It binds
+   the checked wrapper/runtime bytes, both source identities and the installed
+   entry-point digests. Treat a missing, cancelled, or failed native job as
+   **NOT RUN** or **FAIL**, not a pass. This is compatibility evidence, not a
+   signing or supply-chain attestation.
+
+The first install uses the immutable v0.1.5 wrapper/runtime recovered from
+reviewed Git objects and checked against pinned SHA256. The smoke then runs
+the candidate wrapper against a bad lock pin, installs the exact candidate,
+rejects a rollback to tampered prior executable bytes, and restores the
+verified former version. It executes both command aliases throughout and checks
+that the isolated CLI configuration is readable and unchanged. It uses a temporary
+managed prefix and does not access production data, PATs or the user’s home.
+
+Run the same harness directly from a reviewed, full-history checkout on
+a native macOS runner with Node 20.20.2:
+
+```sh
+MACOS_CANDIDATE_SHA='<reviewed-application-source-sha>' \
+MACOS_CANDIDATE_LOCK_SHA256='<reviewed-lockfile-sha256>' \
+MACOS_CANDIDATE_VERSION='<reviewed-package-version>' \
+MACOS_REQUIRE_RELEASE_PINS=1 \
+MACOS_EXPECT_ARCH='<arm64-or-x64>' \
+node scripts/macos-installer-smoke.mjs
+```
+
+Replace all placeholders before running. Native macOS execution is not
+substitutable with container tests or a Linux pass. The harness tests the
+verified local runtime copy and managed install lifecycle; it does not verify
+that hosted download URLs are current or perform signing/notarization.

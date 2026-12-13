@@ -197,6 +197,88 @@ agent, and keep credentials outside exported context and source control. Anonymo
 sandbox credentials remain temporary, project-scoped and read-only; they cannot run
 AI operations.
 
+## Functional Safety traceability
+
+For an Ellygent server that supports the Functional Safety graph, sign in with an
+Ellygent PAT with context read permission and project access. Find the exact
+project and version UUIDs with the opt-in discovery flags. Without `--show-ids`,
+the existing discovery commands continue to return alternate identifiers.
+
+```sh
+ellygent context projects --org test-lab --show-ids --json
+ellygent context versions --project 00000000-0000-4000-8000-000000000001 --show-ids --json
+```
+
+Example project result:
+`[{"identifier":"water-circuit","name":"Water circuit","description":"","project_id":"00000000-0000-4000-8000-000000000001"}]`
+
+Example version result:
+`[{"identifier":"main","name":"Live","description":"","type":"live","version_id":null},{"identifier":"b1","name":"B1","description":"","type":"baseline","version_id":"00000000-0000-4000-8000-000000000002"}]`
+
+Pass `live` for the Live row, or the exact `version_id` for a baseline.
+These commands are read-only and never guess a project or version by name.
+
+```sh
+ellygent fusa tree --project PROJECT_UUID --version live
+ellygent fusa show HAZ-001 --project PROJECT_UUID --version BASELINE_UUID
+ellygent fusa trace SG-001 --project PROJECT_UUID --version BASELINE_UUID --json
+```
+
+- `tree` shows Item Definitions, hazardous events, saved assessments, safety goals
+  and their functional safety requirements. Shared elements keep the same node ID.
+- `show` gives details and direct links. Select an element using the canonical node
+  ID from `tree`, or a reference ID if it is unique.
+- `trace` follows upstream and downstream links and includes saved assessment
+  evidence on the related event paths. Ratings and inputs are read as saved,
+  not recalculated from the project's current standard.
+- `--json` provides a single versioned graph on stdout; diagnostics go to stderr.
+  The graph includes scope, state, nodes, edges and an optional focused node ID.
+- `not_captured` means the baseline did not capture Functional Safety evidence,
+  not that the project has no safety records. The CLI does not fall back to Live.
+
+### Propose a Functional Safety change
+
+Read the exact graph with `--include-targets --json` and review its evidence
+first. Choose the Item Definition explicitly even when a goal, requirement, or
+relationship appears under more than one item. The graph shows the node or edge
+`id`, the target `revision`, and each item's own `revision`. Use the item's
+`object_id` as `--item`.
+
+```sh
+ellygent fusa tree --project "$PROJECT_UUID" --version "$VERSION" --include-targets --json
+ellygent fusa propose "$TARGET_ID" --project "$PROJECT_UUID" --version "$VERSION" \
+  --item "$ITEM_UUID" --revision "$TARGET_REVISION" --item-revision "$ITEM_REVISION" \
+  --idempotency-key "$PROPOSAL_KEY" < proposal.json
+```
+
+`proposal.json` is plain prose, not a field schema or patch. For example:
+
+```json
+{
+  "title": "Recheck exposure for startup",
+  "description": "Review the saved exposure rating using the latest verified operating hours."
+}
+```
+
+The CLI submits a change request, but never changes a rating or updates a
+baseline. A historical target is proposed as historical evidence, not Live.
+Use a project-bound PAT with `context:read` and `collaboration:write`. Keep
+the PAT in the CLI login/config or `ELLYGENT_TOKEN`, not in command arguments.
+Use a distinct caller-generated UUID for each proposal or comment. Keep the
+original key and input for retries. If a receipt is lost after submission, look
+it up before changing the key or submitting again:
+
+```sh
+ellygent fusa receipt "$PROPOSAL_KEY" --project "$PROJECT_UUID"
+ellygent fusa comment "$REQUEST_UUID" --project "$PROJECT_UUID" --idempotency-key "$COMMENT_KEY" < comment.json
+ellygent fusa comments "$REQUEST_UUID" --project "$PROJECT_UUID"
+```
+
+`comment.json` accepts `{"text":"Comment wording"}` and an optional
+`parent` UUID for a reply. Read the next comments page with `--offset` using
+the returned `next_offset`. If the item or target was changed, review a newly
+loaded graph before creating a new proposal; never silently retarget it.
+
 ## Sync Context to Local Workspace
 
 Download an AI-optimized context package or export project data in various formats:

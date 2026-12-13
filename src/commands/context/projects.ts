@@ -1,10 +1,13 @@
 import type { Command } from "commander";
 import type { CommandContext } from "../shared.js";
 import { getFormatter, requireOption, spin, withErrorHandling } from "../shared.js";
+import { ValidationError } from "../../errors/EllygentError.js";
+import { printProjectIds } from "./identities.js";
 import { outputTable } from "../../utils/formatter.js";
 
 interface ProjectsOptions {
   org?: string;
+  showIds?: boolean;
 }
 
 export function registerProjectsCommand(program: Command, context: CommandContext): void {
@@ -12,6 +15,7 @@ export function registerProjectsCommand(program: Command, context: CommandContex
     .command("projects")
     .description("List projects in an organization")
     .option("--org <identifier>", "Organization identifier (slug)")
+    .option("--show-ids", "Include exact project UUIDs in JSON")
     .addHelpText('after', `
 EXAMPLES
   # List projects in a specific organization
@@ -37,6 +41,13 @@ LEARN MORE
           "--org",
           "`ellygent config set default-org <identifier>`"
         );
+        if (options.showIds) {
+          if (formatter.format !== "json") throw new ValidationError("--show-ids only supports JSON output.");
+          const selector = org;
+          const client = await context.clientFactory.contextClient();
+          printProjectIds(await client.listProjects(selector, true));
+          return;
+        }
         const client = await context.clientFactory.contextClient();
         const projects = await spin("Loading projects", () => client.listProjects(org));
         outputTable(projects, ["identifier", "name", "description"], formatter);
