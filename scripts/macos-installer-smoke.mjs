@@ -112,17 +112,20 @@ function smoke() {
       ELLYGENT_INSTALL_ROOT: installRoot, ELLYGENT_INSTALLER_RUNTIME: runtime
     };
     const statePath = join(installRoot, "current.json");
-    const invoke = (args, extra = {}, executable = wrapper) => spawnSync("/bin/sh", [executable, ...args], {
+    const invoke = (args, extra = {}) => spawnSync("/bin/sh", [wrapper, ...args], {
       cwd: scratch, env: { ...env, ...extra }, encoding: "utf8", timeout: 240_000, maxBuffer: 2 * 1024 * 1024
     });
-    const verify = (result, expected) => {
+    const verify = (result, expected, identity) => {
       assert.ifError(result.error);
       assert.equal(result.status, expected, result.stderr);
       if (expected !== 0) assert.match(result.stderr, /installation refused or failed/);
+      else assert.ok(result.stdout.includes(`Verified CLI ${identity.version} at source ${identity.commit}
+`),
+        "The expected installer receipt was not printed");
     };
-    const aliases = version => {
+    const aliases = (version, prefix = installRoot) => {
       for (const command of ["ellygent", "ellygent-cli"]) {
-        const executable = join(installRoot, "bin", command);
+        const executable = join(prefix, "bin", command);
         const versionOutput = execFileSync(executable, ["--version"], { cwd: scratch, env, encoding: "utf8", timeout: 12_000 });
         assert.equal(versionOutput.trim(), version);
         const help = execFileSync(executable, ["--help"], { cwd: scratch, env, encoding: "utf8", timeout: 12_000 });
@@ -142,8 +145,13 @@ function smoke() {
       return receipt.hashes["dist/index.js"];
     };
 
-    verify(invoke([], { ELLYGENT_INSTALLER_RUNTIME: join(oldWrapperDirectory, "install-runtime.mjs") },
-      join(oldWrapperDirectory, "install.sh")), 0);
+    // The v0.1.5 POSIX wrapper did not execute the runtime when BSD mktemp
+    // supplied a symlinked /var path. Seed only the historical generation
+    // through the same hash-verified runtime at a canonical path.
+    const oldRuntime = join(oldWrapperDirectory, "install-runtime.mjs");
+    verify(spawnSync(process.execPath, [oldRuntime], {
+      cwd: scratch, env, encoding: "utf8", timeout: 240_000, maxBuffer: 2 * 1024 * 1024
+    }), 0, previous);
     const base = read(statePath);
     assert.equal(base.previous, null);
     const baseExecutable = savedGeneration(base.current, previous, false);
@@ -156,7 +164,7 @@ function smoke() {
     assert.equal(hash(join(base.current, "dist/index.js")), baseExecutable);
     aliases(previous.version);
 
-    verify(invoke([], selection(candidate, usingReleasePins)), 0);
+    verify(invoke([], selection(candidate, usingReleasePins)), 0, candidate);
     const upgraded = read(statePath);
     assert.equal(upgraded.previous, base.current);
     assert.notEqual(upgraded.current, base.current);
@@ -174,18 +182,24 @@ function smoke() {
       aliases(candidate.version);
     } finally { writeFileSync(previousBinary, originalBytes); }
 
-    verify(invoke(["rollback"]), 0);
+    verify(invoke(["rollback"]), 0, previous);
     const restored = read(statePath);
     assert.equal(restored.current, base.current);
     assert.equal(restored.previous, upgraded.current);
     assert.equal(savedGeneration(restored.current, previous, false), baseExecutable);
     aliases(previous.version);
+    const cleanRoot = join(scratch, "fresh managed CLI");
+    verify(invoke([], { ...selection(candidate, usingReleasePins), ELLYGENT_INSTALL_ROOT: cleanRoot }), 0, candidate);
+    const clean = read(join(cleanRoot, "current.json"));
+    assert.equal(clean.previous, null);
+    assert.equal(savedGeneration(clean.current, candidate, !usingReleasePins), upgradedExecutable);
+    aliases(candidate.version, cleanRoot);
     assert.equal(readFileSync(config, "utf8"), configContents, "Installer changed the isolated CLI config");
 
     console.log(JSON.stringify({
       schema: 1, result: "passed", host, node: process.versions.node, bootstrap,
-      previous, previousBootstrap, candidate, candidateInstallMode: usingReleasePins ? "wrapper-release-pins" : "explicit-candidate-pins",
-      checks: ["installed-both-aliases", "bad-lock-preserved-active", "exact-upgrade", "tampered-rollback-preserved-active", "verified-rollback", "isolated-config-unchanged"],
+      previous, previousBootstrap, previousSeedMode: "verified-runtime-direct-canonical-path", candidate, candidateInstallMode: usingReleasePins ? "wrapper-release-pins" : "explicit-candidate-pins",
+      checks: ["clean-candidate-install", "installed-both-aliases", "bad-lock-preserved-active", "exact-upgrade", "tampered-rollback-preserved-active", "verified-rollback", "isolated-config-unchanged"],
       executableSha256: { previous: baseExecutable, candidate: upgradedExecutable }
     }, null, 2));
   } finally { rmSync(scratch, { recursive: true, force: true }); }

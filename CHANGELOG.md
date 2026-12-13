@@ -2,6 +2,7 @@
 
 ## 0.1.6
 
+- Fix silent installer exits when macOS reports a symlinked temporary path.
 - Browse Item Definitions, hazardous events, saved assessments, safety goals and requirements in the terminal. Exact baselines never fall back to Live.
 - Inspect saved assessment inputs and classifications, and follow shared traceability links without recalculating ratings.
 - Discover exact project and baseline IDs with opt-in `--show-ids`. Existing discovery output is unchanged.

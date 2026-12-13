@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,3 +73,22 @@ test('hosted wrapper verifies common runtime before execution on POSIX and Windo
  const shell=readFileSync(join(root,'scripts/install.sh'),'utf8');assert.ok(shell.includes('curl --disable'));assert.ok(!shell.includes('curl -k'));
  const powershell=readFileSync(join(root,'scripts/install.ps1'),'utf8');assert.ok(powershell.indexOf('Get-FileHash')<powershell.indexOf('& $Node $Runtime'));assert.ok(!powershell.includes('iex'));
 });
+
+// This selector is deliberately invalid so a no-op cannot be mistaken for
+// installation success, and the regression needs neither a download nor npm.
+test('a symlinked POSIX temporary directory still runs the verified wrapper entry point', {skip: process.platform === 'win32'}, () => isolated(temp => {
+  const physical=join(temp,'physical-temp');
+  const alias=join(temp,'symlink-temp');
+  mkdirSync(physical);
+  symlinkSync(physical,alias,'dir');
+  const result=spawnSync('/bin/sh',[join(root,'scripts/install.sh')],{
+    env:{HOME:temp,PATH:process.env.PATH,TMPDIR:alias,VERSION:'not-a-release',
+      ELLYGENT_INSTALL_ROOT:join(temp,'managed'),
+      ELLYGENT_INSTALLER_RUNTIME:join(root,'scripts/install-runtime.mjs')},
+    encoding:'utf8',timeout:10000
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status,1,JSON.stringify(result));
+  assert.match(result.stderr,/installation refused or failed/);
+  assert.equal(existsSync(join(temp,'managed')),false);
+}));

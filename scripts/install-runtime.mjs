@@ -2,7 +2,7 @@
 /** Verified source build into a versioned managed installation; never npm uninstall/global install. */
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -183,7 +183,16 @@ export function rollback({ env = process.env, run = execute, promote = atomicWri
   } finally { rmSync(lock, { recursive: true, force: true }); }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node canonicalizes import.meta.url, while macOS mktemp can return the
+// symlinked /var path. Compare physical files so the wrapper cannot exit
+// successfully without executing its requested action.
+function isDirectModuleEntry(entry) {
+  if (!entry) return false;
+  try { return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+}
+
+if (isDirectModuleEntry(process.argv[1])) {
   try {
     if (Number(process.versions.node.split('.')[0]) < 20) throw Error('Node.js20+ required');
     if(process.argv.length>3||![undefined,'install','rollback'].includes(process.argv[2]))throw Error('Use install or rollback');

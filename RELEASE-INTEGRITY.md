@@ -226,10 +226,12 @@ are OS-family selections; the smoke report records the actual macOS version and 
    **NOT RUN** or **FAIL**, not a pass. This is compatibility evidence, not a
    signing or supply-chain attestation.
 
-The first install uses the immutable v0.1.5 wrapper/runtime recovered from
-reviewed Git objects and checked against pinned SHA256. The smoke then runs
-the candidate wrapper against a bad lock pin, installs the exact candidate,
-rejects a rollback to tampered prior executable bytes, and restores the
+The prior-generation installation seeds v0.1.5 through its exact hash-verified
+runtime and historical application pins. It calls the old runtime at a canonical
+path because its old wrapper could silently no-op on a symlinked macOS temporary
+path. Only the v0.1.5 seed uses this direct invocation. The smoke runs the
+unmodified v0.1.6 candidate wrapper for the bad pin, successful upgrade,
+rollback and a separate clean candidate install. It rejects a rollback to tampered prior executable bytes, and restores the
 verified former version. It executes both command aliases throughout and checks
 that the isolated CLI configuration is readable and unchanged. It uses a temporary
 managed prefix and does not access production data, PATs or the user’s home.
