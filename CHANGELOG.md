@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Read recorded architecture allocations, shared and unallocated functions, and cross-specification item placements with `ellygent context composition --workspace <path>`.
+- Use `--json` to read the exact named snapshot and source identities in scripts. Missing data never falls back to Live.
+
 ## 0.1.6
 
 - Fix silent installer exits when macOS reports a symlinked temporary path.

@@ -741,3 +741,6 @@ builder/attestation gate. It is disabled by default; manual dispatch is verify-o
 `ellygent public document <project> <id> --offset <n>` pages through a published document.
 These commands produce JSON, never send a PAT, and do not fall back to private data.
 There is no public download/export command. The gallery must be enabled by the service.
+## Recorded composition
+
+Run `ellygent context composition --workspace ./workspace` to read captured architecture allocation and specification reuse from the extracted `.ellygent` package. Add `--json` for scriptable output. The command reports which project and version it read. It makes no network requests and never substitutes live data for a missing baseline record.
