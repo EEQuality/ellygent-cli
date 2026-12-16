@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 type FunctionLabel = { reference_id: string; title: string };
 type Section = "architecture_allocation" | "specification_reuse";
-export type CapturedRow = { id: string; title: string; refs: string[]; reference_id?: string; source_specification_title?: string; description?: string };
+export type CapturedRow = { id: string; title: string; refs: string[]; reference_id?: string; source_specification_title?: string; source_hierarchy_id?: string; description?: string };
 export type Capture = { state: "not_captured" | "unavailable" } | { state: "captured"; rows: CapturedRow[]; function_labels?: Record<string, FunctionLabel>; coverage?: { unallocated_function_ids: string[]; shared_function_ids: string[] } };
 type Scope = { project: { identifier: string }; version: { identifier: string }; contents: Record<string, unknown> };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
@@ -28,6 +28,7 @@ export function decodeComposition(value: unknown, scope: Scope, section: Section
     return {
       id: row.id, title: row.item_id, refs: [row.source_specification_id, row.target_specification_id],
       ...(text(row.reference_id) ? { reference_id: row.reference_id } : {}),
+      ...(text(row.source_hierarchy_id) ? { source_hierarchy_id: row.source_hierarchy_id } : {}),
       ...(text(row.source_specification_title, 500) ? { source_specification_title: row.source_specification_title } : {}),
     };
   });

@@ -14,9 +14,9 @@ const elements = [
 describe("recorded composition", () => {
   it("uses exact snapshot identity and distinct placement provenance", () => {
     expect(() => decodeComposition({...header,version:"live",elements},manifest,"architecture_allocation")).toThrow(/selected snapshot/);
-    const placements=[{id:"placement",item_id:"canonical",reference_id:"REQ-1",source_specification_id:"source",target_specification_id:"target",source_specification_title:"System"}];
+    const placements=[{id:"placement",item_id:"canonical",reference_id:"REQ-1",source_specification_id:"source",target_specification_id:"target",source_specification_title:"System",source_hierarchy_id:"source-entry"}];
     expect(decodeComposition({...header,placements},manifest,"specification_reuse")).toEqual([
-      {id:"placement",title:"canonical",reference_id:"REQ-1",source_specification_title:"System",refs:["source","target"]},
+      {id:"placement",title:"canonical",reference_id:"REQ-1",source_specification_title:"System",source_hierarchy_id:"source-entry",refs:["source","target"]},
     ]);
   });
 
