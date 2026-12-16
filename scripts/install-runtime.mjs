@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const RELEASE = Object.freeze({ version: '0.1.7', commit: 'ae575cacad54ba0c40386c0cec58254934016a3a', lockSha256: '53b3cad68ae324e803cb9149ae1ede0f57ac6fa665a8436244907ab3a8b69a71' });
+export const RELEASE = Object.freeze({ version: '0.1.7', commit: 'b4f76bd260bedafaf52a13ff12eafc2cec24feab', lockSha256: '53b3cad68ae324e803cb9149ae1ede0f57ac6fa665a8436244907ab3a8b69a71' });
 const REPOSITORY = 'https://github.com/EEQuality/ellygent-cli.git';
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const noOutput = ['ignore', 'pipe', 'pipe'];

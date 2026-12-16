@@ -5,7 +5,7 @@ set -eu
 umask 077
 VERSION="${VERSION:-v0.1.7}"
 export VERSION
-RUNTIME_SHA256="ac3a1716dfd5afa025b77f29f63928a50f76129cafc0434497cee5459d83d775"
+RUNTIME_SHA256="c6cb22ee365801f58b1f51f1ba5465a4259c7ffb8503d5d7f58f5a547a60703a"
 RUNTIME_URL="https://ellygent.com/cli/install-runtime.mjs"
 command -v node >/dev/null 2>&1 || { echo 'Node.js20+ required' >&2; exit 1; }
 command -v git >/dev/null 2>&1 || { echo 'Git required' >&2; exit 1; }
