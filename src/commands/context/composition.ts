@@ -38,7 +38,7 @@ export function registerCompositionCommand(program: Command): void {
         console.log(label);
         if (data.state !== "captured") console.log(data.state === "not_captured" ? "  Not included in this captured version." : "  Recorded data unavailable. No live data was loaded.");
         else if (!data.rows.length) console.log("  No records in this snapshot.");
-        else for (const row of data.rows) console.log(`  ${row.id} · ${row.reference_id ? row.reference_id + " (" + row.title + ")" : row.title}${row.source_specification_title ? " · source: " + row.source_specification_title : ""}${row.refs.length ? " · " + (label === "Architecture allocation" ? row.refs.map(ref => compositionFunctionLabel(data, ref)) : row.refs).join(" → ") : ""}`);
+        else for (const row of data.rows) console.log(`  ${row.id} · ${row.reference_id ? row.reference_id + " (" + row.title + ")" : row.title}${row.source_specification_title ? " · source: " + row.source_specification_title : ""}${row.source_hierarchy_id ? " · source placement: " + row.source_hierarchy_id : ""}${row.refs.length ? " · " + (label === "Architecture allocation" ? row.refs.map(ref => compositionFunctionLabel(data, ref)) : row.refs).join(" → ") : ""}`);
         if (label === "Architecture allocation" && data.state === "captured") {
           if (data.coverage) {
             console.log(`  Unallocated (${data.coverage.unallocated_function_ids.length}): ${data.coverage.unallocated_function_ids.map(ref => compositionFunctionLabel(data,ref)).join(", ") || "none"}`);
